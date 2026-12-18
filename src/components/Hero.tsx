@@ -1,182 +1,271 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Github, Linkedin, ShieldCheck, Code2, Award, Briefcase, Sparkles } from "lucide-react";
-import { ShaderAnimation } from "@/components/ui/shader-lines";
-import { CertificateModal } from "@/components/CertificateModal";
-import Image from "next/image";
-import { useState, useEffect } from "react";
-import { STATS_EVENTS, trackEvent } from "@/lib/stats";
-import { getGithubRepos, type Repository } from "@/lib/github";
+import gsap from "gsap";
+import { ArrowDown, Download, Github, Linkedin } from "lucide-react";
+import { PROFILE } from "@/data/portfolio";
+import Antigravity from "@/components/ui/Antigravity";
+import { useLanguage } from "@/context/LanguageContext";
 
-export const Hero = () => {
-  const [repos, setRepos] = useState<Repository[]>([]);
-  const [isResumeOpen, setIsResumeOpen] = useState(false);
+const ROLES = [
+  "Full-Stack Developer",
+  "Software Engineer",
+  "Cybersecurity Enthusiast",
+  "Problem Solver",
+];
+
+const MARQUEE_ITEMS = [
+  "React",
+  "Next.js",
+  "TypeScript",
+  "Python",
+  "FastAPI",
+  "Firebase",
+  "Supabase",
+  "OpenCV",
+  "VAPT",
+  "OWASP",
+];
+
+export function Hero() {
+  const portraitWrapRef = useRef<HTMLDivElement>(null);
+  const [roleIdx, setRoleIdx] = useState(0);
+  const { t } = useLanguage();
 
   useEffect(() => {
-    getGithubRepos("chaitu2303").then(data => setRepos(data));
+    const timer = setInterval(() => {
+      setRoleIdx((prev) => (prev + 1) % ROLES.length);
+    }, 2400);
+    return () => clearInterval(timer);
   }, []);
 
-  const scrollToProjects = () => {
-    trackEvent(STATS_EVENTS.INTERACTION);
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  useEffect(() => {
+    const el = portraitWrapRef.current;
+    if (!el) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
 
-  const scrollToContact = () => {
-    trackEvent(STATS_EVENTS.INTERACTION);
-    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-  };
+    const xTo = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3.out" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" });
+    const rxTo = gsap.quickTo(el, "rotateX", { duration: 0.5, ease: "power3.out" });
+    const ryTo = gsap.quickTo(el, "rotateY", { duration: 0.5, ease: "power3.out" });
+
+    const onMove = (e: MouseEvent) => {
+      const { innerWidth, innerHeight } = window;
+      const nx = e.clientX / innerWidth - 0.5;
+      const ny = e.clientY / innerHeight - 0.5;
+      xTo(nx * 14);
+      yTo(ny * 10);
+      rxTo(-ny * 10);
+      ryTo(nx * 10);
+    };
+
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMove);
+  }, []);
 
   return (
-    <div id="home" className="flex-1 flex flex-col items-center justify-center container px-4 mx-auto relative min-h-screen pb-24 pt-32 md:pt-48 lg:pt-40">
-      
-      {/* ── Main Hero Content ── */}
-      <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-between gap-16 lg:gap-32 relative z-10">
-        
-        {/* ── LEFT: Content Section ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="flex-1 text-center lg:text-left flex flex-col items-center lg:items-start pt-10 md:pt-0"
-        >
-          {/* Institution Label */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-300 text-xs font-semibold mb-6">
-            <Sparkles className="w-4 h-4 text-amber-400" />
-            Student @ GVPT
+    <section
+      id="home"
+      className="relative min-h-screen pt-24 pb-0 bg-[var(--surface)] border-b border-[var(--border)] overflow-hidden flex flex-col justify-between"
+    >
+      {/* Interactive WebGL2 Antigravity Particle Field */}
+      <div className="pointer-events-none absolute inset-0 z-0 opacity-45" aria-hidden="true">
+        <Antigravity
+          colors={["#1D68EE", "#3B82F6", "#0B1120"]}
+          colorMode="flow"
+          count={900}
+          magnetRadius={18}
+          ringRadius={16}
+          particleSize={1}
+          autoAnimate={true}
+          clickRipple={true}
+          lightMode={true}
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex-1 flex flex-col justify-center">
+        {/* Giant Ghost Wordmark */}
+        <div className="relative">
+          <div
+            className="pointer-events-none select-none font-display text-[17vw] lg:text-[12.5rem] font-extrabold uppercase leading-none tracking-[-0.06em] bg-gradient-to-b from-[var(--ink)]/25 to-[var(--ink)]/[0.02] bg-clip-text text-transparent text-center"
+            aria-hidden="true"
+          >
+            CHAITANYA
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
-            Chaitanya Kumar <br />
-            <span className="text-blue-500">Sahu</span>
-          </h1>
+          <div className="relative -mt-10 sm:-mt-16 lg:-mt-24 grid gap-10 lg:grid-cols-12 lg:gap-8 items-center pb-10">
+            {/* Left Anchor: Animated Role + Bio + CTAs */}
+            <div className="lg:col-span-4 space-y-5 order-2 lg:order-1">
+              <div className="inline-block -rotate-2 border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--accent)]">
+                {ROLES[roleIdx]}
+              </div>
 
-          <p className="text-base md:text-lg text-zinc-400 max-w-xl mb-8 leading-relaxed">
-            Building <span className="text-white font-semibold">Reliable Web Applications</span> and responsive <span className="text-white font-semibold">Full-Stack Systems</span> focused on performance and design.
-          </p>
+              <h1 className="font-display text-4xl font-extrabold tracking-[-0.04em] text-[var(--ink)] sm:text-5xl leading-[0.98]">
+                Chaitanya
+                <br />
+                Kumar <span className="text-[var(--accent)]">Sahu.</span>
+              </h1>
 
-          {/* Currently Building Status Card */}
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 mb-8 p-4 rounded-xl bg-white/[0.02] border border-white/10 max-w-xl">
-             <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-md">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                Working On
-             </div>
-             <p className="text-sm text-zinc-400 leading-relaxed text-center sm:text-left">
-                Currently Building: <span className="text-white font-medium">Advanced Web Interfaces</span> & <span className="text-white font-medium">Full-Stack Platforms</span>
-             </p>
-          </div>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                {t.hero.bio}
+              </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start w-full md:w-auto relative z-20">
-            <button onClick={() => setIsResumeOpen(true)} className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold transition-all flex items-center gap-2">
-              View My Resume
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <button onClick={scrollToContact} className="px-6 py-3 rounded-xl border border-white/20 text-zinc-300 font-semibold hover:bg-white/5 transition-all">
-              Contact
-            </button>
-          </div>
-        </motion.div>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <a
+                  href={PROFILE.resumeUrl}
+                  download="Chaitanya_Sahu_Resume.pdf"
+                  className="inline-flex items-center gap-2 bg-[var(--accent)] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[var(--ink)]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {t.hero.resume}
+                </a>
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 border border-[var(--border-strong)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  GitHub
+                </a>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 border border-[var(--border-strong)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <Linkedin className="h-3.5 w-3.5" />
+                  LinkedIn
+                </a>
+              </div>
+            </div>
 
-        {/* ── RIGHT: Profile Section ── */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="relative group mt-10 lg:mt-0"
-        >
-          {/* Profile Card Container */}
-          <div className="relative w-56 h-56 sm:w-72 sm:h-72 lg:w-96 lg:h-96 rounded-full bg-zinc-900/50 p-2 border border-white/10 shadow-2xl overflow-hidden mx-auto">
-            <ShaderAnimation />
-            <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 animate-pulse mix-blend-overlay z-10 pointer-events-none" />
-            <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-white/10 z-20">
-               <Image 
-                 src="/profile.JPG" 
-                 width={384} 
-                 height={384} 
-                 alt="Chaitanya Kumar Sahu" 
-                 className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-500" 
-                 priority 
-               />
+            {/* Center Foreground: Seamless Depth Cut-Out Portrait with 3D Tilt */}
+            <div className="lg:col-span-4 flex justify-center order-1 lg:order-2 [perspective:1000px]">
+              <motion.div
+                ref={portraitWrapRef}
+                initial={{ opacity: 0, clipPath: "inset(12% 0% 12% 0%)" }}
+                animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
+                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                className="group relative w-full max-w-[320px] will-change-transform [transform-style:preserve-3d]"
+              >
+                <div
+                  className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[var(--accent)]/15 blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-70"
+                  aria-hidden="true"
+                />
+                <div
+                  className="relative aspect-[4/5] w-full overflow-hidden"
+                  style={{
+                    maskImage: "radial-gradient(ellipse 82% 86% at 50% 45%, black 60%, transparent 100%)",
+                    WebkitMaskImage: "radial-gradient(ellipse 82% 86% at 50% 45%, black 60%, transparent 100%)",
+                  }}
+                >
+                  <img
+                    src={PROFILE.portraitUrl}
+                    alt="Chaitanya Kumar Sahu"
+                    className="h-full w-full object-cover object-top grayscale-[20%] contrast-[1.04] transition-all duration-500 group-hover:grayscale-0 group-hover:scale-[1.03]"
+                  />
+                  {/* Diagonal specular sheen on hover */}
+                  <div
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-tr from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                    aria-hidden="true"
+                  />
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Right Anchor: Interactive Draggable Lanyard Card */}
+            <div className="lg:col-span-4 flex flex-col items-center lg:items-end order-3">
+              <div className="w-[2px] h-10 bg-gradient-to-b from-transparent to-[var(--border-strong)] hidden lg:block mr-28" />
+              <motion.div
+                drag
+                dragConstraints={{ top: -18, bottom: 18, left: -18, right: 18 }}
+                dragElastic={0.2}
+                onDragEnd={() => {
+                  if (window.__lenis) {
+                    window.__lenis.scrollTo("#contact");
+                  } else {
+                    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+                  }
+                }}
+                whileDrag={{ scale: 1.03, cursor: "grabbing" }}
+                whileHover={{ y: -4 }}
+                initial={{ rotate: 3, y: -16, opacity: 0 }}
+                animate={{ rotate: 0, y: 0, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 180, damping: 14, delay: 0.25 }}
+                className="w-full max-w-[260px] cursor-grab border border-[var(--border-strong)] bg-[var(--surface)] p-4 shadow-xl"
+              >
+                <div className="flex items-center justify-between border-b border-[var(--border)] pb-2 mb-3 font-mono text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <span>DEVELOPER CARD</span>
+                  <span>2026</span>
+                </div>
+                <div className="flex items-center gap-3.5 mb-3">
+                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--bg-primary)] transition-transform duration-300 hover:scale-105">
+                    <img
+                      src="/profile-transparent.png"
+                      alt="Chaitanya Kumar Sahu"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-bold text-[var(--ink)] truncate">
+                      Chaitanya Kumar Sahu
+                    </p>
+                    <p className="font-mono text-[10px] text-[var(--text-muted)] truncate">
+                      chaitanyakumarsahu00@gmail.com
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1 mb-3">
+                  {["React", "Next.js", "Python", "VAPT"].map((t) => (
+                    <span
+                      key={t}
+                      className="border border-[var(--border)] bg-[var(--bg-primary)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2 border-t border-[var(--border)] pt-2 font-mono text-[10px] text-emerald-600">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>{t.hero.openForWork}</span>
+                </div>
+              </motion.div>
             </div>
           </div>
+        </div>
 
-          {/* Availability Badge */}
-          <motion.div
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 4, repeat: Infinity }}
-            className="absolute -bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 border border-white/10 px-6 py-2 rounded-full shadow-2xl flex items-center gap-2 z-30 whitespace-nowrap"
+        {/* Scroll Cue */}
+        <div className="pb-4 flex justify-center">
+          <a
+            href="#about"
+            onClick={(e) => {
+              if (window.__lenis) {
+                e.preventDefault();
+                window.__lenis.scrollTo("#about");
+              }
+            }}
+            className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)] hover:text-[var(--accent)] transition"
           >
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-            <span className="text-xs font-semibold text-zinc-300">Open for Hiring</span>
-          </motion.div>
-        </motion.div>
+            <span>{t.hero.scrollCue}</span>
+            <ArrowDown className="h-3.5 w-3.5 animate-bounce" />
+          </a>
+        </div>
       </div>
 
-      {/* ── Simple Animated Tech Ribbon ── */}
-      <div className="w-full max-w-7xl mt-24 border-t border-b border-white/10 py-4 overflow-hidden relative bg-transparent">
-         <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#050505] to-transparent z-10 pointer-events-none" />
-         <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#050505] to-transparent z-10 pointer-events-none" />
-         <div className="animate-marquee gap-12 text-sm font-semibold text-zinc-500 items-center">
-            <span>React.js</span> <span className="text-zinc-700">•</span>
-            <span>Next.js</span> <span className="text-zinc-700">•</span>
-            <span>Firebase</span> <span className="text-zinc-700">•</span>
-            <span>Tailwind CSS</span> <span className="text-zinc-700">•</span>
-            <span>Python</span> <span className="text-zinc-700">•</span>
-            <span>FastAPI</span> <span className="text-zinc-700">•</span>
-            <span>MongoDB</span> <span className="text-zinc-700">•</span>
-            <span>SQL Database</span> <span className="text-zinc-700">•</span>
-            <span>OpenCV</span> <span className="text-zinc-700">•</span>
-            
-            {/* Duplicated for infinite effect */}
-            <span>React.js</span> <span className="text-zinc-700">•</span>
-            <span>Next.js</span> <span className="text-zinc-700">•</span>
-            <span>Firebase</span> <span className="text-zinc-700">•</span>
-            <span>Tailwind CSS</span> <span className="text-zinc-700">•</span>
-            <span>Python</span> <span className="text-zinc-700">•</span>
-            <span>FastAPI</span> <span className="text-zinc-700">•</span>
-            <span>MongoDB</span> <span className="text-zinc-700">•</span>
-            <span>SQL Database</span> <span className="text-zinc-700">•</span>
-            <span>OpenCV</span> <span className="text-zinc-700">•</span>
-         </div>
+      {/* Infinite CSS Tech Marquee */}
+      <div className="border-t border-[var(--border)] bg-[var(--bg-primary)] py-3 overflow-hidden">
+        <div className="animate-marquee flex items-center gap-8 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-secondary)]">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((tech, i) => (
+            <span key={i} className="inline-flex items-center gap-8 whitespace-nowrap">
+              <span>{tech}</span>
+              <span className="text-[var(--accent)]">✳</span>
+            </span>
+          ))}
+        </div>
       </div>
-
-      {/* ── Stats Grid Row ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ delay: 0.5 }}
-        className="w-full max-w-7xl mt-16 grid grid-cols-2 md:grid-cols-4 gap-6"
-      >
-        <div className="bg-white/5 backdrop-blur-md border border-white/10 p-8 flex flex-col items-center justify-center text-center rounded-2xl shadow-sm">
-          <Github className="w-8 h-8 text-zinc-500 mb-3" />
-          <span className="text-4xl font-bold text-white">11+</span>
-          <p className="text-xs font-semibold text-zinc-500 uppercase mt-2">Repositories</p>
-        </div>
-        <div className="bg-white/5 backdrop-blur-md border border-white/10 p-8 flex flex-col items-center justify-center text-center rounded-2xl shadow-sm">
-          <Briefcase className="w-8 h-8 text-zinc-500 mb-3" />
-          <span className="text-4xl font-bold text-white">2</span>
-          <p className="text-xs font-semibold text-zinc-500 uppercase mt-2">Internships</p>
-        </div>
-        <div className="bg-white/5 backdrop-blur-md border border-white/10 p-8 flex flex-col items-center justify-center text-center rounded-2xl shadow-sm">
-          <Code2 className="w-8 h-8 text-zinc-500 mb-3" />
-          <span className="text-4xl font-bold text-white">3+</span>
-          <p className="text-xs font-semibold text-zinc-500 uppercase mt-2">Projects</p>
-        </div>
-        <div className="bg-white/5 backdrop-blur-md border border-white/10 p-8 flex flex-col items-center justify-center text-center rounded-2xl shadow-sm">
-          <Award className="w-8 h-8 text-zinc-500 mb-3" />
-          <span className="text-4xl font-bold text-white">15+</span>
-          <p className="text-xs font-semibold text-zinc-500 uppercase mt-2">Certificates</p>
-        </div>
-      </motion.div>
-
-      <CertificateModal 
-        isOpen={isResumeOpen}
-        onClose={() => setIsResumeOpen(false)}
-        pdfUrl="/Chaitanya_Sahu_Resume.pdf"
-        title="Chaitanya Kumar Sahu - Resume"
-      />
-
-    </div>
+    </section>
   );
-};
+}

@@ -1,107 +1,260 @@
-import { motion } from "framer-motion";
-import { Briefcase, ShieldAlert, ShieldCheck, TerminalSquare, Sparkles } from "lucide-react";
+"use client";
 
-export const Experience = () => {
-  const experiences = [
-    {
-      company: "Symbiosys Technologies",
-      role: "Cybersecurity Intern",
-      period: "2025",
-      icon: ShieldCheck,
-      color: "cyan",
-      highlights: [
-        "Conducted thorough Vulnerability Assessment and Penetration Testing (VAPT) on web applications.",
-        "Identified and documented critical security flaws, including complex SQL Injection vulnerabilities.",
-        "Collaborated with the development team to patch vulnerabilities and improve overall security posture.",
-      ],
-      tools: ["VAPT", "SQL Injection", "Burp Suite", "Nmap"],
-    },
-    {
-      company: "Adiroha Solutions",
-      role: "Cybersecurity Intern",
-      period: "2024",
-      icon: ShieldAlert,
-      color: "blue",
-      highlights: [
-        "Executed simulated cyberattacks using Metasploit to test infrastructure resilience.",
-        "Analyzed network traffic and system logs to identify potential security breaches.",
-        "Drafted comprehensive vulnerability reports with actionable remediation steps for clients.",
-      ],
-      tools: ["Metasploit", "Vulnerability Analysis", "Network Security", "Reporting"],
-    },
-  ];
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowUpRight, Briefcase, CheckCircle2, MapPin, ChevronDown, ChevronUp } from "lucide-react";
+import { EXPERIENCES } from "@/data/portfolio";
+import { useLanguage } from "@/context/LanguageContext";
+
+export function Experience() {
+  const { t } = useLanguage();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const spineRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const spine = spineRef.current;
+    const container = containerRef.current;
+    if (!spine || !container) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      spine.style.transform = "scaleY(1)";
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        spine,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: container,
+            start: "top 75%",
+            end: "bottom 75%",
+            scrub: 0.8,
+          },
+        }
+      );
+    }, container);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <div className="section-padding container px-4 mx-auto max-w-7xl">
-      <div className="mb-16 md:mb-24 text-center lg:text-left">
-        <div className="inline-flex items-center gap-3 px-6 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[11px] font-black uppercase tracking-[0.4em] mb-8 shadow-[0_0_25px_rgba(59,130,246,0.2)]">
-          <Briefcase className="w-4 h-4" /> 
-          Career Journey
+    <section id="experience" className="py-20 lg:py-28 bg-[var(--bg-primary)] border-b border-[var(--border)] overflow-hidden">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-16 grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-6 space-y-2">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+              {t.experience.eyebrow}
+            </p>
+            <h2 className="font-display text-3xl font-extrabold text-[var(--ink)] sm:text-5xl">
+              {t.experience.heading}
+            </h2>
+          </div>
+          <p className="lg:col-span-6 text-base text-[var(--text-secondary)]">
+            {t.experience.subtitle}
+          </p>
         </div>
-        <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tighter leading-[1.1] font-outfit uppercase">
-          Professional <br className="hidden md:block" />
-          <span className="text-gradient">Experience</span>
-        </h2>
-      </div>
 
-      <div className="relative">
-        {/* Cinematic Timeline Line */}
-        <div className="absolute left-6 md:left-12 top-4 bottom-4 w-[2px] bg-gradient-to-b from-cyan-500/50 via-blue-500/20 to-transparent" />
+        {/* Alternating Asymmetric Timeline */}
+        <div ref={containerRef} className="relative">
+          {/* Background Track Spine */}
+          <div
+            className="absolute left-4 md:left-1/2 top-0 bottom-0 w-[2px] -translate-x-1/2 bg-[var(--border)]"
+            aria-hidden="true"
+          />
+          {/* GSAP Scrubbed Glowing Progress Spine */}
+          <div
+            ref={spineRef}
+            className="absolute left-4 md:left-1/2 top-0 bottom-0 w-[2px] -translate-x-1/2 origin-top bg-gradient-to-b from-[var(--accent)] via-[#3B82F6] to-[var(--accent)] shadow-[0_0_12px_rgba(29,104,238,0.6)]"
+            aria-hidden="true"
+          />
 
-        <div className="space-y-12 md:space-y-16">
-          {experiences.map((exp, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.2 }}
-              viewport={{ once: true }}
-              className="relative pl-16 md:pl-32"
-            >
-              {/* Timeline Indicator */}
-              <div className={`absolute left-0 md:left-4 top-2 w-12 h-12 md:w-16 md:h-16 rounded-full bg-zinc-950 border-2 border-white/10 flex items-center justify-center z-10 shadow-2xl`}>
-                <div className={`absolute inset-0 rounded-full blur-xl opacity-20 bg-${exp.color}-500`} />
-                <exp.icon className={`w-5 h-5 md:w-8 md:h-8 text-${exp.color}-400`} />
-              </div>
+          <div className="space-y-12">
+            {t.experience.items.map((exp, idx) => {
+              const meta = EXPERIENCES.find((e) => e.id === exp.id);
+              const isLeft = idx % 2 === 0;
+              const isExpanded = expandedId === exp.id;
+              const indexNum = String(idx + 1).padStart(2, "0");
 
-              {/* Enhanced Experience Card */}
-              <div className="glass-card p-8 md:p-12 hover:bg-white/[0.01] border-white/5 hover:border-blue-500/30 transition-all group rounded-[2.5rem]">
-                <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-                  <div>
-                    <h3 className="text-xl md:text-3xl font-black text-white group-hover:text-blue-400 transition-colors font-outfit uppercase tracking-tighter">
-                      {exp.role}
-                    </h3>
-                    <p className="text-base md:text-lg font-black text-zinc-500 mt-1 flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
-                      {exp.company}
-                    </p>
+              return (
+                <div
+                  key={exp.id}
+                  className={`relative flex flex-col md:flex-row ${
+                    isLeft ? "md:flex-row" : "md:flex-row-reverse"
+                  } items-start md:items-center`}
+                >
+                  {/* Timeline Node */}
+                  <div className="absolute left-4 md:left-1/2 -translate-x-1/2 top-6 md:top-1/2 md:-translate-y-1/2 z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--bg-primary)] bg-[var(--accent)] text-white shadow-[0_0_16px_rgba(29,104,238,0.55)]">
+                    <Briefcase className="h-3.5 w-3.5" />
                   </div>
-                  <span className="text-[10px] font-black text-white bg-white/5 border border-white/10 px-6 py-2 rounded-xl uppercase tracking-[0.2em] inline-block shadow-xl">
-                    {exp.period}
-                  </span>
-                </div>
 
-                <ul className="space-y-4 mb-8 mt-4">
-                  {exp.highlights.map((highlight, i) => (
-                    <li key={i} className="flex gap-4 text-zinc-400 text-sm md:text-base leading-relaxed font-medium font-sora">
-                      <TerminalSquare className="w-5 h-5 text-blue-400 flex-shrink-0 mt-1" />
-                      {highlight}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex flex-wrap gap-2.5 pt-8 border-t border-white/5">
-                  {exp.tools.map(tool => (
-                    <span key={tool} className="text-[9px] font-black text-zinc-300 px-4 py-1.5 bg-white/5 border border-white/10 rounded-lg uppercase tracking-widest font-sora">
-                      {tool}
-                    </span>
-                  ))}
+                  {/* Card Column */}
+                  <div className={`w-full pl-12 md:pl-0 md:w-[46%] ${isLeft ? "md:pr-8" : "md:pl-8"}`}>
+                    <SpotlightCard
+                      indexNum={indexNum}
+                      exp={exp}
+                      meta={meta}
+                      isExpanded={isExpanded}
+                      onToggle={() => setExpandedId(isExpanded ? null : exp.id)}
+                      viewCertLabel={t.experience.viewCert}
+                      viewContribLabel={t.experience.viewContrib}
+                      hideContribLabel={t.experience.hideContrib}
+                    />
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              );
+            })}
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
-};
+}
+
+function SpotlightCard({
+  indexNum,
+  exp,
+  meta,
+  isExpanded,
+  onToggle,
+  viewCertLabel,
+  viewContribLabel,
+  hideContribLabel,
+}: {
+  indexNum: string;
+  exp: {
+    id: string;
+    role: string;
+    organization: string;
+    location: string;
+    period: string;
+    summary: string;
+    responsibilities: readonly string[];
+  };
+  meta?: { certificateFile?: string; skills: string[] };
+  isExpanded: boolean;
+  onToggle: () => void;
+  viewCertLabel: string;
+  viewContribLabel: string;
+  hideContribLabel: string;
+}) {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [hovered, setHovered] = useState(false);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMousePos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  };
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.45 }}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_14px_35px_-15px_rgba(15,23,42,0.08)] transition-colors duration-300 hover:border-[var(--accent)]/50"
+    >
+      {/* Cursor-Tracking Spotlight Glow */}
+      <div
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          opacity: hovered ? 1 : 0,
+          background: `radial-gradient(320px circle at ${mousePos.x}px ${mousePos.y}px, rgba(29, 104, 238, 0.09), transparent 70%)`,
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Giant Watermark Index */}
+      <span
+        className="pointer-events-none select-none absolute right-4 top-2 font-display text-6xl font-extrabold text-[var(--ink)]/[0.04]"
+        aria-hidden="true"
+      >
+        {indexNum}
+      </span>
+
+      <div className="relative z-10 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="rounded-full bg-[var(--surface-muted)] px-3 py-1 font-mono text-[11px] font-bold text-[var(--accent)]">
+            {exp.period}
+          </span>
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-muted)]">
+            <MapPin className="h-3 w-3 text-[var(--accent)]" />
+            {exp.location}
+          </span>
+        </div>
+
+        <div>
+          <h3 className="font-display text-xl font-bold text-[var(--ink)]">{exp.role}</h3>
+          <p className="text-sm font-semibold text-[var(--text-secondary)] mt-0.5">{exp.organization}</p>
+        </div>
+
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{exp.summary}</p>
+
+        {meta?.skills && (
+          <div className="flex flex-wrap gap-1.5">
+            {meta.skills.slice(0, 3).map((skill) => (
+              <span
+                key={skill}
+                className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+          <button
+            type="button"
+            onClick={onToggle}
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition"
+          >
+            <span>{isExpanded ? hideContribLabel : viewContribLabel}</span>
+            {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          </button>
+
+          {meta?.certificateFile && (
+            <a
+              href={meta.certificateFile}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--surface-muted)] px-3.5 py-1.5 font-mono text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-white"
+            >
+              <span>{viewCertLabel}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+          )}
+        </div>
+
+        <AnimatePresence>
+          {isExpanded && (
+            <motion.ul
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden space-y-2 border-t border-[var(--border)] pt-3"
+            >
+              {exp.responsibilities.map((item, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--accent)] mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.article>
+  );
+}

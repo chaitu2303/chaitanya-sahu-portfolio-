@@ -1,263 +1,401 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, CheckCircle, Mail, MessageSquare, Globe, ShieldCheck, Terminal, Smartphone, Zap, Phone } from "lucide-react";
-import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa6";
-import { STATS_EVENTS, trackEvent } from "@/lib/stats";
+import Matter from "matter-js";
+import { Mail, MapPin, Github, Linkedin, Send, Info, Copy, Check, RotateCcw, ArrowRight } from "lucide-react";
+import { PROFILE } from "@/data/portfolio";
+import { useLanguage } from "@/context/LanguageContext";
 
-export const Contact = () => {
-  const [sent, setSent] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [focused, setFocused] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+const BRIEF_TAGS = [
+  "Web App",
+  "Full-Stack",
+  "FastAPI",
+  "Next.js",
+  "Cybersecurity",
+  "VAPT Audit",
+  "Dashboard",
+  "Prototype",
+];
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    trackEvent(STATS_EVENTS.INTERACTION);
-    setLoading(true);
-    try {
-      const res = await fetch("https://formspree.io/f/mvgbylpj", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(form),
-      });
-      if (res.ok) setSent(true);
-    } finally { setLoading(false); }
+const TIMELINES = ["Flexible", "2–4 Weeks", "1–3 Months"];
+
+export function Contact() {
+  const { t } = useLanguage();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [projectType, setProjectType] = useState("");
+  const [timeline, setTimeline] = useState("Flexible");
+  const [message, setMessage] = useState("");
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [istTime, setIstTime] = useState("");
+  const sceneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const updateClock = () => {
+      setIstTime(
+        new Intl.DateTimeFormat("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        }).format(new Date())
+      );
+    };
+    updateClock();
+    const timer = setInterval(updateClock, 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const container = sceneRef.current;
+    if (!container) return;
+
+    const engine = Matter.Engine.create();
+    const width = container.clientWidth || 400;
+    const height = 160;
+
+    const ground = Matter.Bodies.rectangle(width / 2, height + 10, width, 20, { isStatic: true });
+    const leftWall = Matter.Bodies.rectangle(-10, height / 2, 20, height, { isStatic: true });
+    const rightWall = Matter.Bodies.rectangle(width + 10, height / 2, 20, height, { isStatic: true });
+    Matter.Composite.add(engine.world, [ground, leftWall, rightWall]);
+
+    const runner = Matter.Runner.create();
+    Matter.Runner.run(runner, engine);
+
+    return () => {
+      Matter.Runner.stop(runner);
+      Matter.Engine.clear(engine);
+    };
+  }, []);
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) => {
+      const next = prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag];
+      setProjectType(next.length > 0 ? next.join(", ") : "General Inquiry");
+      return next;
+    });
   };
 
-  const socialLinks = [
-    { href: "mailto:chaitanyakumarsahu00@gmail.com", icon: Mail, label: "Direct Email", color: "text-rose-400", bg: "bg-rose-500/10" },
-    { href: "https://www.linkedin.com/in/chaitanya-kumar-sahu", icon: FaLinkedin, label: "LinkedIn Pro", color: "text-blue-400", bg: "bg-blue-500/10" },
-    { href: "https://github.com/chaitu2303", icon: FaGithub, label: "Source Code", color: "text-zinc-400", bg: "bg-white/10" },
-    { href: "tel:+918309869017", icon: Phone, label: "Phone Connection", color: "text-emerald-400", bg: "bg-emerald-500/10" },
-  ];
+  const clearTags = () => {
+    setSelectedTags([]);
+    setProjectType("General Inquiry");
+  };
 
+  const copyEmail = () => {
+    navigator.clipboard?.writeText(PROFILE.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setStatus("");
+
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setError(t.contact.errRequired);
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      setError(t.contact.errEmail);
+      return;
+    }
+
+    setSending(true);
+    const briefLine = selectedTags.length > 0 ? `Brief Scope: ${selectedTags.join(", ")}\n` : "";
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${name.trim()} (${projectType})`);
+    const body = encodeURIComponent(
+      `Name: ${name.trim()}\nEmail: ${email.trim()}\nProject Type: ${projectType}\nTimeline: ${timeline}\n${briefLine}\nMessage:\n${message.trim()}`
+    );
+
+    setTimeout(() => {
+      window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+      setSending(false);
+      setStatus(t.contact.statusSent);
+    }, 250);
+  };
 
   return (
-    <section id="contact" className="relative py-24 md:py-48 overflow-hidden">
-      {/* Background Decorative Elements */}
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none -z-10">
-        <div className="absolute top-1/4 -left-20 w-96 h-96 bg-cyan-500/10 blur-[120px] rounded-full opacity-30" />
-        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-magenta-500/10 blur-[120px] rounded-full opacity-30" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay" />
-      </div>
+    <section id="contact" className="relative py-20 lg:py-28 bg-[var(--surface)] overflow-hidden">
+      {/* Subtle ambient blue glow */}
+      <div
+        className="pointer-events-none absolute -bottom-32 left-1/2 h-96 w-[600px] -translate-x-1/2 rounded-full bg-[var(--accent)]/8 blur-[120px]"
+        aria-hidden="true"
+      />
 
-      <div className="container px-4 mx-auto max-w-7xl">
-        <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
-          
-          {/* ── Left Column: Protocol Info ── */}
-          <div className="flex-1 w-full text-center lg:text-left">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="inline-flex items-center gap-3 px-6 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-400 text-[11px] font-black uppercase tracking-[0.4em] mb-10 shadow-[0_0_25px_rgba(139,92,246,0.2)]"
-            >
-              <Terminal className="w-4 h-4" />
-              Communication Protocol
-            </motion.div>
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.5 }}
+          className="mb-14"
+        >
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)] mb-2">
+            {t.contact.eyebrow}
+          </p>
+          <h2 className="font-display text-5xl font-extrabold tracking-[-0.05em] text-[var(--ink)] sm:text-7xl lg:text-8xl leading-[0.95]">
+            {t.contact.heading1}{" "}
+            <span className="bg-gradient-to-r from-[#1D68EE] via-[#3B82F6] to-[#1D68EE] bg-clip-text text-transparent">
+              {t.contact.heading2}
+            </span>
+          </h2>
+        </motion.div>
 
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="text-5xl md:text-6xl lg:text-7xl font-black text-white tracking-tighter leading-[0.9] font-outfit uppercase mb-8"
-            >
-              Let's Build <br />
-              <span className="text-gradient">The Future</span>
-            </motion.h2>
+        <div className="grid gap-12 lg:grid-cols-12">
+          {/* Left: Interactive Brief Configurator & Contact Cards */}
+          <div className="lg:col-span-5 space-y-6">
+            <div ref={sceneRef} className="border border-[var(--border)] bg-[var(--bg-primary)] p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  {t.contact.scopeLabel}
+                </p>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--accent)]">
+                    {selectedTags.length} {t.contact.selected}
+                  </span>
+                  {selectedTags.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearTags}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--text-muted)] hover:text-[var(--ink)]"
+                      aria-label="Clear selected scope"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      {t.contact.clear}
+                    </button>
+                  )}
+                </div>
+              </div>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="text-zinc-500 text-lg md:text-xl font-medium max-w-xl mb-12 leading-relaxed"
-            >
-              Ready to collaborate on high-impact projects or discuss the next digital evolution? Secure a connection today.
-            </motion.p>
+              <div className="flex flex-wrap gap-2">
+                {BRIEF_TAGS.map((tag) => {
+                  const active = selectedTags.includes(tag);
+                  return (
+                    <motion.button
+                      key={tag}
+                      type="button"
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => toggleTag(tag)}
+                      className={`px-3.5 py-1.5 font-mono text-xs font-semibold transition ${
+                        active
+                          ? "bg-[var(--accent)] text-white shadow-[0_4px_14px_-4px_rgba(29,104,238,0.5)]"
+                          : "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)]"
+                      }`}
+                    >
+                      {tag}
+                    </motion.button>
+                  );
+                })}
+              </div>
 
-            {/* Social Hub */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {socialLinks.map((link, idx) => (
-                <motion.a
-                  key={idx}
-                  href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => trackEvent(STATS_EVENTS.INTERACTION)}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 + idx * 0.1 }}
-                  whileHover={{ scale: 1.02, x: 5 }}
-                  className="group flex items-center gap-5 p-5 rounded-[2rem] bg-white/5 backdrop-blur-md border border-white/5 hover:border-violet-500/30 transition-all"
-                >
-                  <div className={`p-4 rounded-2xl ${link.bg} ${link.color} group-hover:scale-110 transition-transform`}>
-                    <link.icon className="w-6 h-6" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">{link.label}</p>
-                    <p className="text-sm font-bold text-white group-hover:text-violet-400 transition-colors">Connect Now</p>
-                  </div>
-                </motion.a>
-              ))}
+              {/* Optional Timeline */}
+              <div className="border-t border-[var(--border)] pt-3 space-y-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                  {t.contact.timeline}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {TIMELINES.map((tl) => (
+                    <button
+                      key={tl}
+                      type="button"
+                      onClick={() => setTimeline(tl)}
+                      className={`px-2.5 py-1 font-mono text-[11px] transition ${
+                        timeline === tl
+                          ? "bg-[var(--ink)] text-[var(--surface)] font-semibold"
+                          : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]"
+                      }`}
+                    >
+                      {tl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <p className="font-mono text-xs text-[var(--accent)] pt-1">
+                {t.contact.yourBrief}: {selectedTags.length > 0 ? selectedTags.join(" + ") : "General Inquiry"} ({timeline})
+              </p>
             </div>
 
-            {/* Status Indicator */}
-            <div className="mt-12 flex items-center gap-4 justify-center lg:justify-start">
-              <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest">System Status: Online</span>
+            {/* Interactive Contact Cards */}
+            <div className="space-y-3 border-t border-[var(--border)] pt-6">
+              <div className="flex items-center justify-between border border-[var(--border)] bg-[var(--bg-primary)] px-4 py-3">
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="flex items-center gap-3 text-sm font-medium text-[var(--ink)] hover:text-[var(--accent)] truncate"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                  <span className="truncate">{PROFILE.email}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent)] hover:underline shrink-0 ml-2"
+                  aria-label="Copy email address"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? t.contact.copied : t.contact.copy}
+                </button>
               </div>
-              <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                <span className="text-[10px] font-black text-blue-400 uppercase tracking-widest">End-to-End Secure</span>
+
+              <div className="flex items-center justify-between border border-[var(--border)] bg-[var(--bg-primary)] px-4 py-3 text-sm text-[var(--text-secondary)]">
+                <div className="flex items-center gap-3">
+                  <MapPin className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                  <span>{PROFILE.location}</span>
+                </div>
+                {istTime && (
+                  <span className="font-mono text-[11px] text-[var(--accent)] shrink-0 ml-2">
+                    {istTime} IST
+                  </span>
+                )}
               </div>
+
+              <div className="flex items-center gap-2.5 px-1 font-mono text-xs text-emerald-600">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>{t.contact.availableNow}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 pt-1">
+              <a
+                href={PROFILE.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 border border-[var(--border-strong)] px-4 py-2 font-mono text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Github className="h-4 w-4" />
+                GitHub
+              </a>
+              <a
+                href={PROFILE.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 border border-[var(--border-strong)] px-4 py-2 font-mono text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <Linkedin className="h-4 w-4" />
+                LinkedIn
+              </a>
             </div>
           </div>
 
-          {/* ── Right Column: The Form ── */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="flex-1 w-full max-w-xl"
-          >
-            <div className="relative group">
-              {/* Glass Card Container */}
-              <div className="relative glass-card p-8 sm:p-12 bg-white/5 backdrop-blur-3xl border border-white/10 rounded-[3.5rem] shadow-[0_50px_100px_rgba(0,0,0,0.8)] overflow-hidden">
-                
-                {/* Form Header */}
-                <div className="mb-10">
-                  <div className="flex items-center gap-3 mb-4">
-                    <MessageSquare className="w-6 h-6 text-violet-400" />
-                    <h3 className="text-2xl font-black text-white uppercase tracking-tighter font-outfit">Secure Message</h3>
-                  </div>
-                  <p className="text-zinc-500 text-xs font-bold uppercase tracking-widest">I respond to all inquiries within 24 hours.</p>
+          {/* Right: Premium Contact Form */}
+          <div className="lg:col-span-7">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="border border-[var(--border-strong)] bg-[var(--bg-primary)] p-6 sm:p-8 space-y-5"
+            >
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-name" className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink)] mb-1.5">
+                    {t.contact.nameLabel}
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Chaitanya Sahu"
+                    className="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--accent)]"
+                    required
+                  />
                 </div>
-
-                <AnimatePresence mode="wait">
-                  {sent ? (
-                    <motion.div
-                      key="success"
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="text-center py-12"
-                    >
-                      <div className="w-24 h-24 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto mb-8 shadow-[0_0_50px_rgba(16,185,129,0.2)]">
-                        <CheckCircle className="w-12 h-12 text-emerald-400" />
-                      </div>
-                      <h3 className="text-3xl font-black text-white uppercase tracking-tighter mb-4 font-outfit">Transmission Successful</h3>
-                      <p className="text-zinc-500 text-sm font-bold uppercase tracking-widest leading-loose">
-                        Your message has been received by the core. <br />
-                        Response protocol initiated.
-                      </p>
-                      <button 
-                        onClick={() => setSent(false)}
-                        className="mt-10 text-[10px] font-black text-violet-400 hover:text-violet-300 uppercase tracking-[0.3em] transition-colors underline underline-offset-8"
-                      >
-                        Send Another Message
-                      </button>
-                    </motion.div>
-                  ) : (
-                    <form key="form" onSubmit={handleSubmit} className="space-y-6">
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-zinc-500 uppercase tracking-[0.3em] ml-2">Identificator</label>
-                        <div className="relative">
-                          <input
-                            type="text"
-                            required
-                            value={form.name}
-                            onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                            onFocus={() => setFocused("name")}
-                            onBlur={() => setFocused(null)}
-                            placeholder="YOUR NAME / IDENTITY"
-                            className="w-full px-8 py-5 rounded-3xl bg-white/[0.03] border border-white/10 text-white placeholder-zinc-700 text-xs font-bold tracking-widest focus:outline-none focus:border-violet-500/50 focus:bg-violet-500/5 transition-all uppercase"
-                          />
-                          <div className={`absolute bottom-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-violet-500 to-transparent transition-opacity duration-500 ${focused === 'name' ? 'opacity-100' : 'opacity-0'}`} />
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-zinc-500 uppercase tracking-[0.3em] ml-2">Communication Link</label>
-                        <div className="relative">
-                          <input
-                            type="email"
-                            required
-                            value={form.email}
-                            onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                            onFocus={() => setFocused("email")}
-                            onBlur={() => setFocused(null)}
-                            placeholder="EMAIL@PROTOCOL.COM"
-                            className="w-full px-8 py-5 rounded-3xl bg-white/[0.03] border border-white/10 text-white placeholder-zinc-700 text-xs font-bold tracking-widest focus:outline-none focus:border-violet-500/50 focus:bg-violet-500/5 transition-all uppercase"
-                          />
-                          <div className={`absolute bottom-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-violet-500 to-transparent transition-opacity duration-500 ${focused === 'email' ? 'opacity-100' : 'opacity-0'}`} />
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-zinc-500 uppercase tracking-[0.3em] ml-2">Information Packet</label>
-                        <div className="relative">
-                          <textarea
-                            required
-                            rows={4}
-                            value={form.message}
-                            onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
-                            onFocus={() => setFocused("message")}
-                            onBlur={() => setFocused(null)}
-                            placeholder="WHAT ARE WE BUILDING?"
-                            className="w-full px-8 py-6 rounded-[2.5rem] bg-white/[0.03] border border-white/10 text-white placeholder-zinc-700 text-xs font-bold tracking-widest focus:outline-none focus:border-violet-500/50 focus:bg-violet-500/5 transition-all resize-none uppercase"
-                          />
-                          <div className={`absolute bottom-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-violet-500 to-transparent transition-opacity duration-500 ${focused === 'message' ? 'opacity-100' : 'opacity-0'}`} />
-                        </div>
-                      </div>
-
-                      <motion.button
-                        type="submit"
-                        disabled={loading}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="w-full py-6 mt-4 rounded-3xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-black text-xs uppercase tracking-[0.4em] shadow-[0_20px_40px_rgba(139,92,246,0.3)] transition-all flex items-center justify-center gap-3 disabled:opacity-50"
-                      >
-                        {loading ? (
-                          <div className="flex items-center gap-3">
-                            <Zap className="w-4 h-4 animate-spin" />
-                            Transmitting...
-                          </div>
-                        ) : (
-                          <>
-                            <Send className="w-4 h-4" />
-                            Initiate Transmission
-                          </>
-                        )}
-                      </motion.button>
-                    </form>
-                  )}
-                </AnimatePresence>
-
-                {/* Cyber Decorative Lines */}
-                <div className="absolute top-0 right-0 w-32 h-32 pointer-events-none opacity-20">
-                  <div className="absolute top-8 right-8 w-px h-16 bg-white" />
-                  <div className="absolute top-8 right-8 w-16 h-px bg-white" />
-                </div>
-                <div className="absolute bottom-0 left-0 w-32 h-32 pointer-events-none opacity-20 rotate-180">
-                  <div className="absolute top-8 right-8 w-px h-16 bg-white" />
-                  <div className="absolute top-8 right-8 w-16 h-px bg-white" />
+                <div>
+                  <label htmlFor="contact-email" className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink)] mb-1.5">
+                    {t.contact.emailLabel}
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--accent)]"
+                    required
+                  />
                 </div>
               </div>
 
-              {/* Floating Decoration */}
-              <div className="absolute -top-6 -right-6 p-4 bg-zinc-950 border border-violet-500/30 rounded-2xl shadow-2xl z-20">
-                <Smartphone className="w-6 h-6 text-violet-400" />
+              <div>
+                <label htmlFor="contact-type" className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink)] mb-1.5">
+                  {t.contact.projectType}
+                </label>
+                <input
+                  id="contact-type"
+                  type="text"
+                  value={projectType}
+                  onChange={(e) => setProjectType(e.target.value)}
+                  className="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 font-mono text-xs text-[var(--ink)] outline-none transition focus:border-[var(--accent)]"
+                />
               </div>
-            </div>
-          </motion.div>
 
+              <div>
+                <label htmlFor="contact-message" className="block font-mono text-xs font-semibold uppercase tracking-wider text-[var(--ink)] mb-1.5">
+                  {t.contact.messageLabel}
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder={t.contact.messagePlaceholder}
+                  className="w-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--ink)] outline-none transition focus:border-[var(--accent)]"
+                  required
+                />
+              </div>
+
+              <AnimatePresence>
+                {error && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="text-xs font-medium text-red-600"
+                    role="alert"
+                  >
+                    {error}
+                  </motion.p>
+                )}
+                {status && (
+                  <motion.p
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="text-xs font-medium text-[var(--accent)]"
+                    role="status"
+                  >
+                    {status}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+                <p className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                  <Info className="h-3.5 w-3.5" />
+                  {t.contact.mailtoNote}
+                </p>
+                <motion.button
+                  type="submit"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  disabled={sending}
+                  className="group inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#1D68EE] to-[#3B82F6] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_25px_-8px_rgba(29,104,238,0.5)] transition hover:opacity-95 disabled:opacity-60"
+                >
+                  <Send className="h-4 w-4" />
+                  <span>{sending ? t.contact.opening : t.contact.sendBtn}</span>
+                </motion.button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </section>
   );
-};
-
+}

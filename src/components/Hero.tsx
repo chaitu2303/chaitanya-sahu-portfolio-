@@ -68,7 +68,7 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="relative min-h-screen pt-24 pb-0 bg-[var(--surface)] border-b border-[var(--border)] overflow-hidden flex flex-col justify-between"
+      className="hero-cinematic relative min-h-screen pt-24 pb-0 bg-[var(--surface)] border-b border-[var(--border)] overflow-hidden flex flex-col justify-between"
     >
       {/* Interactive WebGL2 Antigravity Particle Field */}
       <div className="pointer-events-none absolute inset-0 z-0 opacity-45" aria-hidden="true">
@@ -81,7 +81,7 @@ export function Hero() {
           particleSize={1}
           autoAnimate={true}
           clickRipple={true}
-          lightMode={true}
+          lightMode={false}
         />
       </div>
 

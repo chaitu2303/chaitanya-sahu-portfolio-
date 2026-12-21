@@ -156,3 +156,109 @@ html.dark {
   50% { stroke-dashoffset: 164.93; transform: translate(100px,100px) rotate(-113deg); }
   75%, to { stroke-dashoffset: 439.82; transform: translate(100px,100px) rotate(112deg); }
 }
+
+
+/* --------------------------------------------------------------------------
+   CKS Portfolio — cinematic blue identity
+   Scoped to the hero so the existing light/dark theme remains available
+   throughout the rest of the site.
+   -------------------------------------------------------------------------- */
+#home.hero-cinematic {
+  --surface: #071326;
+  --bg-primary: #071326;
+  --bg-secondary: #0b1b33;
+  --ink: #f4f8ff;
+  --text-secondary: #a9bad2;
+  --text-muted: #8195b2;
+  --accent: #72adff;
+  --accent-hover: #a6ccff;
+  --accent-soft: rgba(76, 145, 255, 0.14);
+  --border: rgba(148, 184, 232, 0.16);
+  --border-strong: rgba(148, 184, 232, 0.28);
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(28, 93, 174, 0.22), transparent 42%),
+    radial-gradient(ellipse at 82% 16%, rgba(41, 113, 220, 0.15), transparent 32%),
+    linear-gradient(145deg, #071326 0%, #091a32 52%, #06101f 100%);
+}
+#home.hero-cinematic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.34;
+  background-image:
+    linear-gradient(rgba(148, 184, 232, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 184, 232, 0.075) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+}
+#home.hero-cinematic::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: min(58vw, 760px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border: 1px solid rgba(114, 173, 255, 0.10);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 54px rgba(114, 173, 255, 0.025),
+    0 0 0 108px rgba(114, 173, 255, 0.018),
+    inset 0 0 100px rgba(40, 110, 210, 0.06);
+}
+#home.hero-cinematic > div,
+#home.hero-cinematic > div > div {
+  position: relative;
+}
+#home.hero-cinematic .font-display {
+  text-shadow: 0 12px 48px rgba(0, 0, 0, 0.22);
+}
+#home.hero-cinematic a {
+  border-radius: 999px;
+}
+#home.hero-cinematic a[href*="github.com"],
+#home.hero-cinematic a[href*="linkedin.com"] {
+  background: rgba(11, 29, 54, 0.48);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+#home.hero-cinematic a[href*="github.com"]:hover,
+#home.hero-cinematic a[href*="linkedin.com"]:hover {
+  background: rgba(48, 105, 183, 0.22);
+}
+#home.hero-cinematic .group.relative.w-full.max-w-\\[260px\\] {
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(22, 48, 82, 0.78), rgba(7, 20, 39, 0.82));
+  border-color: rgba(150, 190, 245, 0.25);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+#home.hero-cinematic .border-t {
+  border-color: rgba(148, 184, 232, 0.16);
+}
+#home.hero-cinematic .animate-marquee {
+  color: #9fb5d3;
+}
+#home.hero-cinematic .animate-marquee .text-\\[var\\(--accent\\)\\] {
+  color: #72adff;
+}
+@media (max-width: 767px) {
+  #home.hero-cinematic::after {
+    width: 92vw;
+    top: 42%;
+  }
+  #home.hero-cinematic::before {
+    background-size: 48px 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home.hero-cinematic::after {
+    display: none;
+  }
+}

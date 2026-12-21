@@ -62,7 +62,7 @@ export const PROFILE = {
   location: "Visakhapatnam, Andhra Pradesh, India",
   availability: "Open to Software Engineering & Full-Stack Opportunities",
   email: "chaitanyakumarsahu00@gmail.com",
-  github: "https://github.com/chaitanyasahu",
+  github: "https://github.com/chaitu2303",
   linkedin: "https://www.linkedin.com/in/chaitanya-kumar-sahu/",
   resumeUrl: "/Chaitanya_Sahu_Resume.pdf",
   portraitUrl: "/chaitanya_kumar_sahu.jpg",
